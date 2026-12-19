@@ -310,6 +310,32 @@ final class AuthControllerTest extends FunctionalTestCase
         self::assertStringContainsString('/user_upload/your_logo_dark.png', $html);
     }
 
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function malformedParametersProvider(): array
+    {
+        return [
+            'plugin parameters as a string' => [['tx_pagepassword_form' => 'foo']],
+            'password as an array' => [['tx_pagepassword_form' => ['password' => ['a'], 'uid' => '2']]],
+            'redirect uri as an array' => [['tx_pagepassword_form' => ['redirect_uri' => ['a'], 'uid' => '2']]],
+            'uid as an array' => [['tx_pagepassword_form' => ['uid' => ['2']]]],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $parsedBody
+     */
+    #[Test]
+    #[DataProvider('malformedParametersProvider')]
+    public function malformedParametersDoNotCauseServerError(array $parsedBody): void
+    {
+        $request = $this->createPostRequest('/login', $parsedBody);
+        $response = $this->executeFrontendSubRequest($request);
+
+        self::assertLessThan(500, $response->getStatusCode());
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -328,6 +354,22 @@ final class AuthControllerTest extends FunctionalTestCase
                 'EXT:page_password/Configuration/TypoScript/setup.typoscript',
             ],
         ]);
+    }
+
+    /**
+     * Builds a POST request whose body matches its parsed body. Without a body, the testing framework
+     * serializes the parsed body with GuzzleHttp\Psr7\Query::build(), which does not support nested arrays.
+     *
+     * @param array<string, mixed> $parsedBody
+     */
+    protected function createPostRequest(string $path, array $parsedBody): InternalRequest
+    {
+        $request = new InternalRequest($path);
+        $request->getBody()->write(http_build_query($parsedBody));
+        return $request
+            ->withMethod('POST')
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+            ->withParsedBody($parsedBody);
     }
 
     protected function loginWithValidPassword(string $slug): SetCookie

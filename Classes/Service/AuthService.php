@@ -82,35 +82,38 @@ class AuthService
      * Configures the service with data from the request
      *
      * @param ServerRequestInterface $request The HTTP request containing the necessary attributes
-     * @return self For method chaining
+     * @return static A copy of the service bound to the request
      * @throws \InvalidArgumentException|Exception If required, request attributes are missing
      */
-    public function withRequest(ServerRequestInterface $request): self
+    public function withRequest(ServerRequestInterface $request): static
     {
-        $this->logger->debug('Init PagePassword AuthService');
-        $this->initLoginPageId($request);
+        // The service is a shared instance: work on a copy so that request state never leaks
+        // into another request or another consumer of the service.
+        $clone = clone $this;
+        $clone->logger->debug('Init PagePassword AuthService');
+        $clone->initLoginPageId($request);
 
-        $this->currentPageId = $request->getAttribute('routing')->getPageId();
-        $this->user = $request->getAttribute('frontend.user');
+        $clone->currentPageId = (int)$request->getAttribute('routing')->getPageId();
+        $clone->user = $request->getAttribute('frontend.user');
 
-        $unlockedPages = $this->user->getSessionData(self::SESSION_KEY_UNLOCKED_PAGES);
-        $this->unlockedPages = is_array($unlockedPages) ? $unlockedPages : [];
+        $unlockedPages = $clone->user->getSessionData(self::SESSION_KEY_UNLOCKED_PAGES);
+        $clone->unlockedPages = is_array($unlockedPages) ? $unlockedPages : [];
 
-        $protectedPageId = RequestUtility::extractProtectedPageId($request);
-        $rootlinePageId = $protectedPageId === 0 ? $this->currentPageId : $protectedPageId;
+        $protectedPageId = $clone->isCurrentPageLoginForm() ? RequestUtility::extractProtectedPageId($request) : 0;
+        $rootlinePageId = $protectedPageId === 0 ? $clone->currentPageId : $protectedPageId;
         $rootlineLanguageId = $protectedPageId === 0 ? null : RequestUtility::extractProtectedPageLanguageId($request);
-        $rootlineUtility = $this->getRootlineUtility($rootlinePageId, $rootlineLanguageId);
+        $rootlineUtility = $clone->getRootlineUtility($rootlinePageId, $rootlineLanguageId);
 
         try {
             $rootline = $rootlineUtility->get();
         } catch (\RuntimeException) {
-            $this->logger->debug('Failed to retrieve rootline');
+            $clone->logger->debug('Failed to retrieve rootline');
             $rootline = [];
         }
 
-        $this->rootLine = $rootline;
+        $clone->rootLine = $rootline;
 
-        return $this;
+        return $clone;
     }
 
     protected function initLoginPageId(ServerRequestInterface $request): void
@@ -168,12 +171,16 @@ class AuthService
 
     public function isCurrentPageLoginForm(): bool
     {
-        return $this->currentPageId === $this->loginPageId;
+        return $this->loginPageId > 0 && $this->currentPageId === $this->loginPageId;
     }
 
     public function attemptPageUnlock(string $password): bool
     {
         $protectedPage = PageUtility::findProtectedPageInRootLine($this->rootLine);
+        if (empty($protectedPage)) {
+            $this->logger->debug('No protected page found in rootline, unlock refused');
+            return false;
+        }
 
         $isValid = $this->validatePasswordHash($password, PageUtility::extractPagePassword($protectedPage));
 
@@ -186,6 +193,9 @@ class AuthService
 
     protected function validatePasswordHash(string $password, string $hash): bool
     {
+        if ($password === '' || $hash === '') {
+            return false;
+        }
         try {
             $hashInstance = GeneralUtility::makeInstance(PasswordHashFactory::class)->get($hash, 'BE');
             return $hashInstance->checkPassword($password, $hash);
@@ -207,21 +217,22 @@ class AuthService
         $this->removeDuplicatePageAccess($pageUid);
         $this->unlockedPages = array_filter(
             $this->unlockedPages,
-            fn($unlockedPage) => $unlockedPage['uid'] !== $pageUid
+            fn($unlockedPage) => !isset($unlockedPage['uid']) || $unlockedPage['uid'] !== $pageUid
         );
         $this->setAndSaveSessionData();
     }
 
     protected function setAndSaveSessionData(): void
     {
-        $this->logger->debug('Set and save session data', array_values($this->unlockedPages));
+        // Only log the number of entries: the session content itself does not belong in log files
+        $this->logger->debug('Set and save session data ({count} unlocked pages)', ['count' => count($this->unlockedPages)]);
         $this->user->setAndSaveSessionData(self::SESSION_KEY_UNLOCKED_PAGES, array_values($this->unlockedPages));
     }
 
     protected function removeDuplicatePageAccess(int $pageUid): void
     {
         foreach ($this->unlockedPages as $index => $unlockedPage) {
-            if ($unlockedPage['uid'] === $pageUid) {
+            if (isset($unlockedPage['uid']) && $unlockedPage['uid'] === $pageUid) {
                 unset($this->unlockedPages[$index]);
             }
         }

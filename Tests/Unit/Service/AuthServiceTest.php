@@ -189,7 +189,7 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $authStatus = $authService->isAccessGranted();
 
         self::assertEquals($expectedAuthStatus, $authStatus);
@@ -264,7 +264,7 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $unlockSuccessful = $authService->attemptPageUnlock('test');
 
         self::assertTrue($unlockSuccessful, 'Page should be unlocked with valid password');
@@ -296,7 +296,7 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $unlockResult = $authService->attemptPageUnlock('test');
 
         self::assertFalse($unlockResult, 'Page unlock should fail with invalid password hash');
@@ -319,7 +319,7 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $isSpecialPage = $authService->isCurrentPageLoginForm();
 
         self::assertTrue($isSpecialPage, 'Should identify login/form page correctly');
@@ -342,7 +342,7 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $loginPageId = $authService->getLoginPageId();
 
         self::assertEquals(123, $loginPageId, 'Should identify login page id correctly');
@@ -370,10 +370,107 @@ class AuthServiceTest extends UnitTestCase
             $this->createMock(SiteFinder::class)
         );
         $authService->setRootlineUtility($rootlineUtility);
-        $authService->withRequest($request);
+        $authService = $authService->withRequest($request);
         $hasActiveProtection = $authService->hasActiveProtection();
 
         self::assertTrue($hasActiveProtection, 'Protection should be active on page');
+    }
+
+    /**
+     * @return array<string, array{int, array<string, string>, int, ?int}>
+     */
+    public static function protectedPageParameterProvider(): array
+    {
+        return [
+            'uid parameter is ignored on a regular page' => [1, ['uid' => '99'], 1, null],
+            'uid and language parameters are ignored on a regular page' => [1, ['uid' => '99', 'language' => '0'], 1, null],
+            'uid parameter is used on the login page' => [123, ['uid' => '99'], 99, null],
+            'uid and language parameters are used on the login page' => [123, ['uid' => '99', 'language' => '1'], 99, 1],
+            'invalid uid parameter is ignored on the login page' => [123, ['uid' => 'abc'], 123, null],
+        ];
+    }
+
+    /**
+     * The rootline is resolved for the current page, form parameters are only used on the login page.
+     *
+     * @param array<string, string> $formParameters
+     */
+    #[Test]
+    #[DataProvider('protectedPageParameterProvider')]
+    public function testRootlineIsResolvedForTrustedPageOnly(int $currentPageId, array $formParameters, int $expectedRootlinePageId, ?int $expectedLanguageId): void
+    {
+        $this->resetSingletonInstances = true;
+
+        $rootlineUtility = $this->createMock(RootlineUtility::class);
+        $rootlineUtility->method('get')->willReturn([]);
+
+        $authService = new class (
+            GeneralUtility::makeInstance(LinkService::class),
+            $this->logger,
+            $this->createMock(SiteFinder::class)
+        ) extends AuthService {
+            public ?int $requestedRootlinePageId = null;
+            public ?int $requestedRootlineLanguageId = null;
+
+            protected function getRootlineUtility(int $pageId, ?int $languageId = null): RootlineUtility
+            {
+                $this->requestedRootlinePageId = $pageId;
+                $this->requestedRootlineLanguageId = $languageId;
+                return parent::getRootlineUtility($pageId, $languageId);
+            }
+        };
+        $authService->setRootlineUtility($rootlineUtility);
+
+        foreach (['body', 'query'] as $source) {
+            $request = $this->createTestRequest('0', $currentPageId);
+            $request = $source === 'body'
+                ? $request->withParsedBody(['tx_pagepassword_form' => $formParameters])
+                : $request->withQueryParams(['tx_pagepassword_form' => $formParameters]);
+
+            $requestAwareService = $authService->withRequest($request);
+
+            self::assertSame($expectedRootlinePageId, $requestAwareService->requestedRootlinePageId, 'Rootline page id (' . $source . ')');
+            self::assertSame($expectedLanguageId, $requestAwareService->requestedRootlineLanguageId, 'Rootline language id (' . $source . ')');
+        }
+    }
+
+    #[Test]
+    public function testWithRequestReturnsANewInstance(): void
+    {
+        $this->resetSingletonInstances = true;
+
+        $rootlineUtility = $this->createMock(RootlineUtility::class);
+        $rootlineUtility->method('get')->willReturn([]);
+
+        $authService = GeneralUtility::makeInstance(
+            AuthService::class,
+            GeneralUtility::makeInstance(LinkService::class),
+            $this->logger,
+            $this->createMock(SiteFinder::class)
+        );
+        $authService->setRootlineUtility($rootlineUtility);
+
+        self::assertNotSame($authService, $authService->withRequest($this->createTestRequest()));
+    }
+
+    #[Test]
+    public function testUnlockFailsWithoutProtectedPage(): void
+    {
+        $this->resetSingletonInstances = true;
+
+        $rootlineUtility = $this->createMock(RootlineUtility::class);
+        $rootlineUtility->method('get')->willReturn([['uid' => 1, 'tx_pagepassword_enable' => 0]]);
+
+        $authService = GeneralUtility::makeInstance(
+            AuthService::class,
+            GeneralUtility::makeInstance(LinkService::class),
+            $this->logger,
+            $this->createMock(SiteFinder::class)
+        );
+        $authService->setRootlineUtility($rootlineUtility);
+        $authService = $authService->withRequest($this->createTestRequest());
+
+        self::assertFalse($authService->attemptPageUnlock('test'));
     }
 
     private function createTestRequest(string $pageType = '0', int $pageId = 1): ServerRequestInterface

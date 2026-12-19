@@ -16,6 +16,7 @@ use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotCon
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\SecurityAspect;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\Uri;
@@ -25,6 +26,7 @@ use TYPO3\CMS\Core\Security\RequestToken;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\HttpUtility;
+use TYPO3\CMS\Core\Utility\IpAnonymizationUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
@@ -90,11 +92,10 @@ class AuthController extends ActionController
             return $this->renderFormWithError($e->getMessage());
         }
 
-        $parameters = RequestUtility::extractParameters($this->request);
-        if ($this->authService->attemptPageUnlock($parameters['password'] ?? '')) {
+        if ($this->authService->attemptPageUnlock(RequestUtility::extractPassword($this->request))) {
             $this->logger->info('Successful PagePassword unlock on page uid "{uid}" from "{ip}"', [
                 'uid' => RequestUtility::extractProtectedPageId($this->request),
-                'ip' => GeneralUtility::getIndpEnv('REMOTE_ADDR'),
+                'ip' => $this->getAnonymizedRemoteAddress(),
             ]);
             $rateLimiter->reset();
             $response =  new RedirectResponse($this->redirectUri);
@@ -110,7 +111,7 @@ class AuthController extends ActionController
     {
         $this->logger->warning('PagePassword unlock failed on page uid "{uid}" from "{ip}" with message "{message}"', [
             'uid' => RequestUtility::extractProtectedPageId($this->request),
-            'ip' => GeneralUtility::getIndpEnv('REMOTE_ADDR'),
+            'ip' => $this->getAnonymizedRemoteAddress(),
             'message' => $message,
         ]);
 
@@ -157,22 +158,49 @@ class AuthController extends ActionController
      */
     protected function getRedirectUri(): UriInterface
     {
-        $parameters = RequestUtility::extractParameters($this->request);
-        $redirectUri = $parameters['redirect_uri'] ?? '';
+        $redirectUri = RequestUtility::extractRedirectUri($this->request);
         return $this->isRelativeUrl($redirectUri) ? new Uri($redirectUri) : new Uri('/');
     }
 
     protected function isRelativeUrl(string $url): bool
     {
-        $url = GeneralUtility::sanitizeLocalUrl($url);
-        if (!empty($url)) {
-            $parsedUrl = @parse_url($url);
-            if ($parsedUrl !== false && !isset($parsedUrl['scheme']) && !isset($parsedUrl['host'])) {
-                // If the relative URL starts with a slash, we need to check if it's within the current site path
-                return $parsedUrl['path'][0] !== '/' || str_starts_with($parsedUrl['path'], GeneralUtility::getIndpEnv('TYPO3_SITE_PATH'));
-            }
+        if ($url === '') {
+            return false;
         }
-        return false;
+        // The request argument exists since TYPO3 v14.3 (deprecated without it), older versions ignore it
+        $url = GeneralUtility::sanitizeLocalUrl($url, $this->request);
+        if ($url === '') {
+            return false;
+        }
+        $parsedUrl = parse_url($url);
+        if ($parsedUrl === false || isset($parsedUrl['scheme']) || isset($parsedUrl['host'])) {
+            return false;
+        }
+        $path = $parsedUrl['path'] ?? '';
+        if ($path === '') {
+            return false;
+        }
+        // If the relative URL starts with a slash, it has to be within the current site path
+        return $path[0] !== '/' || str_starts_with($path, $this->getNormalizedParams()->getSitePath());
+    }
+
+    /**
+     * IP addresses are personal data: log them anonymized, according to $GLOBALS['TYPO3_CONF_VARS']['SYS']['ipAnonymization'].
+     */
+    protected function getAnonymizedRemoteAddress(): string
+    {
+        return IpAnonymizationUtility::anonymizeIp($this->getNormalizedParams()->getRemoteAddress());
+    }
+
+    /**
+     * GeneralUtility::getIndpEnv() is deprecated since TYPO3 v14.3, NormalizedParams is available in v12+.
+     */
+    protected function getNormalizedParams(): NormalizedParams
+    {
+        $normalizedParams = $this->request->getAttribute('normalizedParams');
+        return $normalizedParams instanceof NormalizedParams
+            ? $normalizedParams
+            : NormalizedParams::createFromRequest($this->request);
     }
 
     /**
@@ -187,7 +215,7 @@ class AuthController extends ActionController
         $loginRateLimiter = $this->rateLimiterFactory->createPagePasswordRateLimiter($request);
         $limit = $loginRateLimiter->consume();
         if (!$limit->isAccepted()) {
-            $this->logger->debug('PagePassword login request has been rate limited for IP address {ipAddress}', ['ipAddress' => $request->getAttribute('normalizedParams')->getRemoteAddress()]);
+            $this->logger->debug('PagePassword login request has been rate limited for IP address {ipAddress}', ['ipAddress' => $this->getAnonymizedRemoteAddress()]);
             throw new RequestRateLimitedException(
                 HttpUtility::HTTP_STATUS_403,
                 LocalizationUtility::translate('form.locked', 'PagePassword'),

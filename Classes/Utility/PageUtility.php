@@ -12,7 +12,7 @@ final class PageUtility
      */
     public static function extractPageId(array $page): int
     {
-        return $page['_PAGES_OVERLAY_UID'] ?? $page['_LOCALIZED_UID'] ?? $page['uid'];
+        return (int)($page['_PAGES_OVERLAY_UID'] ?? $page['_LOCALIZED_UID'] ?? $page['uid'] ?? 0);
     }
 
     /**
@@ -21,7 +21,7 @@ final class PageUtility
      */
     public static function extractPagePassword(array $page): string
     {
-        return $page['tx_pagepassword_password'] ?? '';
+        return (string)($page['tx_pagepassword_password'] ?? '');
     }
 
     /**
@@ -30,7 +30,7 @@ final class PageUtility
      */
     public static function extractPagePasswordChangedAt(array $page): int
     {
-        return $page['tx_pagepassword_password_changed_at'] ?? 0;
+        return (int)($page['tx_pagepassword_password_changed_at'] ?? 0);
     }
 
     /**
