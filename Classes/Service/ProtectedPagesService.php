@@ -48,6 +48,7 @@ class ProtectedPagesService
     public function findAccessibleByUser(BackendUserAuthentication $user): array
     {
         $protectedPages = [];
+        $loginPageIds = [];
         foreach ($this->fetchProtectedPageRecords() as $record) {
             $languageId = (int)$record['sys_language_uid'];
             $defaultLanguagePageId = $languageId > 0 ? (int)$record['l10n_parent'] : (int)$record['uid'];
@@ -61,7 +62,13 @@ class ProtectedPagesService
             }
 
             $site = $this->resolveSite($defaultLanguagePageId);
-            $warnings = $this->findWarnings($record, $defaultLanguagePageId, $site);
+            if ($site !== null) {
+                $loginPageIds[$site->getIdentifier()] ??= $this->loginPageService->getLoginPageId($site);
+            }
+            $warnings = $this->findWarnings(
+                $record,
+                $site !== null && $loginPageIds[$site->getIdentifier()] === $defaultLanguagePageId
+            );
             // The password hash must never reach the view
             unset($record['tx_pagepassword_password']);
 
@@ -129,14 +136,14 @@ class ProtectedPagesService
      * @param array<string, mixed> $record
      * @return list<self::WARNING_*>
      */
-    private function findWarnings(array $record, int $defaultLanguagePageId, ?Site $site): array
+    private function findWarnings(array $record, bool $isLoginPage): array
     {
         $warnings = [];
         if (!$this->hasUsablePassword($record)) {
             $warnings[] = self::WARNING_UNUSABLE_PASSWORD;
         }
         // The login page always stays accessible, see AuthMiddleware
-        if ($site !== null && $this->loginPageService->getLoginPageId($site) === $defaultLanguagePageId) {
+        if ($isLoginPage) {
             $warnings[] = self::WARNING_IS_LOGIN_PAGE;
         }
 

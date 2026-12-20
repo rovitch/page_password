@@ -12,7 +12,9 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\LoggerTrait;
 use Rovitch\PagePassword\Middleware\AuthMiddleware;
 use Rovitch\PagePassword\Service\AuthService;
+use Rovitch\PagePassword\Service\LoginPageService;
 use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Routing\PageRouter;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -66,7 +68,9 @@ class AuthMiddlewareTest extends UnitTestCase
             $authService,
             $this->eventDispatcher,
             $this->logger,
-            $this->siteFinder
+            $this->siteFinder,
+            $this->createMock(LoginPageService::class),
+            $this->createMock(LanguageServiceFactory::class)
         );
 
         $request = $this->prepareTestRequest();
@@ -95,7 +99,9 @@ class AuthMiddlewareTest extends UnitTestCase
             $authService,
             $this->eventDispatcher,
             $this->logger,
-            $this->siteFinder
+            $this->siteFinder,
+            $this->createMock(LoginPageService::class),
+            $this->createMock(LanguageServiceFactory::class)
         );
 
         $request = $this->prepareTestRequest();
@@ -122,7 +128,9 @@ class AuthMiddlewareTest extends UnitTestCase
             $authService,
             $this->eventDispatcher,
             $this->logger,
-            $this->siteFinder
+            $this->siteFinder,
+            $this->createMock(LoginPageService::class),
+            $this->createMock(LanguageServiceFactory::class)
         );
 
         $request = $this->prepareTestRequest();

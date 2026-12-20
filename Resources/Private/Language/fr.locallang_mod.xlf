@@ -64,8 +64,8 @@
 				<target>Les pages protégées ne peuvent pas être déverrouillées</target>
 			</trans-unit>
 			<trans-unit id="alert.loginPageNotConfigured">
-				<source>No login page is set in the configuration of site "%s". Visitors get an error on its protected pages.</source>
-				<target>Aucune page de connexion n'est définie dans la configuration du site « %s ». Les visiteurs obtiendront une erreur sur les pages protégées.</target>
+				<source>Site "%s" has no login page yet. Without it, visitors can not enter the password of protected pages.</source>
+				<target>Le site « %s » n'a pas encore de page de connexion. Sans elle, les visiteurs ne peuvent pas saisir le mot de passe des pages protégées.</target>
 			</trans-unit>
 			<trans-unit id="alert.loginPageNotFound">
 				<source>The login page of site "%s" does not exist or has been deleted.</source>
@@ -118,6 +118,46 @@
 			<trans-unit id="revoke.error">
 				<source>Access could not be revoked.</source>
 				<target>Les accès n'ont pas pu être révoqués.</target>
+			</trans-unit>
+			<trans-unit id="alert.loginPageInvalidLink">
+				<source>The login page set in the configuration of site "%s" is not a page of TYPO3.</source>
+				<target>La page de connexion définie dans la configuration du site « %s » n'est pas une page TYPO3.</target>
+			</trans-unit>
+			<trans-unit id="alert.severalLoginPages">
+				<source>Several pages of site "%s" contain the login form</source>
+				<target>Plusieurs pages du site « %s » contiennent le formulaire de connexion</target>
+			</trans-unit>
+			<trans-unit id="alert.usedLoginPage">
+				<source>currently used</source>
+				<target>utilisée actuellement</target>
+			</trans-unit>
+			<trans-unit id="alert.chooseLoginPage">
+				<source>Remove the form from the other pages, or choose the login page in the site configuration.</source>
+				<target>Retirez le formulaire des autres pages, ou choisissez la page de connexion dans la configuration du site.</target>
+			</trans-unit>
+			<trans-unit id="setup.title">
+				<source>Set up page protection</source>
+				<target>Mettre en place la protection de page</target>
+			</trans-unit>
+			<trans-unit id="setup.createLoginPage">
+				<source>Create the login page</source>
+				<target>Créer la page de connexion</target>
+			</trans-unit>
+			<trans-unit id="setup.askAdministrator">
+				<source>Ask an administrator to create it in this module.</source>
+				<target>Demandez à un administrateur de la créer depuis ce module.</target>
+			</trans-unit>
+			<trans-unit id="setup.success">
+				<source>The login page "%s" has been created and is ready to use. Its logo and colors can be changed in its login form.</source>
+				<target>La page de connexion « %s » a été créée et est prête à l'emploi. Son logo et ses couleurs se modifient dans son formulaire de connexion.</target>
+			</trans-unit>
+			<trans-unit id="setup.error">
+				<source>The login page could not be created.</source>
+				<target>La page de connexion n'a pas pu être créée.</target>
+			</trans-unit>
+			<trans-unit id="setup.protectPage">
+				<source>To protect a page, edit its properties, open the "Page protection" tab, enable the protection and set a password.</source>
+				<target>Pour protéger une page, modifiez ses propriétés, ouvrez l'onglet « Protection de page », activez la protection et définissez un mot de passe.</target>
 			</trans-unit>
 		</body>
 	</file>

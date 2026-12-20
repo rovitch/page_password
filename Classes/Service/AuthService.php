@@ -14,7 +14,7 @@ use TYPO3\CMS\Core\Context\LanguageAspectFactory;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\InvalidPasswordHashException;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
-use TYPO3\CMS\Core\LinkHandling\LinkService;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\RootlineUtility;
@@ -26,7 +26,11 @@ class AuthService
 
     protected ?RootlineUtility $rootlineUtility = null;
 
-    protected int $loginPageId;
+    protected Site $site;
+
+    protected ?int $loginPageId = null;
+
+    protected bool $isLoginPage = false;
 
     protected int $currentPageId;
 
@@ -42,7 +46,7 @@ class AuthService
 
     protected FrontendUserAuthentication $user;
     public function __construct(
-        private readonly LinkService $linkService,
+        private readonly LoginPageService $loginPageService,
         private readonly LoggerInterface $logger,
         private readonly SiteFinder $siteFinder,
     ) {}
@@ -91,9 +95,11 @@ class AuthService
         // into another request or another consumer of the service.
         $clone = clone $this;
         $clone->logger->debug('Init PagePassword AuthService');
-        $clone->initLoginPageId($request);
+        $clone->site = $request->getAttribute('site');
+        $clone->loginPageId = null;
 
         $clone->currentPageId = (int)$request->getAttribute('routing')->getPageId();
+        $clone->isLoginPage = $clone->loginPageService->isLoginPage($clone->site, $clone->currentPageId);
         $clone->user = $request->getAttribute('frontend.user');
 
         $unlockedPages = $clone->user->getSessionData(self::SESSION_KEY_UNLOCKED_PAGES);
@@ -116,16 +122,13 @@ class AuthService
         return $clone;
     }
 
-    protected function initLoginPageId(ServerRequestInterface $request): void
-    {
-        $siteConfiguration = $request->getAttribute('site')->getConfiguration();
-        $loginPageLink = $siteConfiguration['pagepassword_default_login_page'] ?? '';
-        $linkData = $this->linkService->resolve($loginPageLink);
-        $this->loginPageId = (int)($linkData['pageuid'] ?? 0);
-    }
-
+    /**
+     * @throws \InvalidArgumentException If the site has no login page
+     * @throws Exception
+     */
     public function getLoginPageId(): int
     {
+        $this->loginPageId ??= $this->loginPageService->getLoginPageId($this->site);
         if ($this->loginPageId === 0) {
             throw new \InvalidArgumentException('Login page configuration is not set', 5196046285);
         }
@@ -171,7 +174,7 @@ class AuthService
 
     public function isCurrentPageLoginForm(): bool
     {
-        return $this->loginPageId > 0 && $this->currentPageId === $this->loginPageId;
+        return $this->isLoginPage;
     }
 
     public function attemptPageUnlock(string $password): bool

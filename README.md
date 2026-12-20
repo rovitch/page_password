@@ -9,7 +9,7 @@ PagePassword provides a simple way to restrict access to specific pages and thei
 ## Features
 
 - 🔒 **Page-level protection**: Secure individual pages and their subpages with custom passwords
-- 🛡️ **Easy setup**: Simple configuration through TYPO3 backend
+- 🛡️ **Easy setup**: Create the login page with one click, no configuration needed
 - 🎨 **Customizable**: Flexible styling
 - 🌐 **Multi-language support**: Works with TYPO3 localization
 - 📋 **Backend overview**: List all protected pages and the subpages they cover in a dedicated backend module
@@ -44,14 +44,24 @@ PagePassword provides a simple way to restrict access to specific pages and thei
 ```bash
 composer require rovitch/page-password
 ```
-Go to `maintenance` -> `Analyze Database Structure` and apply database changes
+Then update the database, either in the backend under **Maintenance** → **Analyze Database Structure**, or on the command line:
+```bash
+vendor/bin/typo3 extension:setup
+```
 
 > [!IMPORTANT]
 > Also apply database changes after each update: a new version may add fields to the `pages` table.
 
-## Setup
+## Quick start
 
-See [initial setup](Documentation/intital_setup.md)
+1. Open the **Page protection** module and click **Create the login page**.
+2. Edit the properties of a page, open the **Page protection** tab, turn on the protection and set a password.
+3. Open the page in a private browser window to check the result.
+
+## Documentation
+
+- [User guide](Documentation/user_guide.md): protect pages, change passwords, revoke access, solve common problems
+- [Advanced configuration](Documentation/advanced_configuration.md): choose the login page, customize its layout, limit login attempts
 
 ## Development
 ```bash

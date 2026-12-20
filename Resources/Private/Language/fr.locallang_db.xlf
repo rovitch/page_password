@@ -32,6 +32,10 @@
 				<source>Default login page</source>
 				<target>Page de connexion par défaut</target>
 			</trans-unit>
+			<trans-unit id="sites.tx_pagepassword_default_login_page.description">
+				<source>Optional: without this setting, the page of the site that contains the login form is used.</source>
+				<target>Facultatif : sans ce réglage, la page du site qui contient le formulaire de connexion est utilisée.</target>
+			</trans-unit>
         </body>
     </file>
 </xliff>

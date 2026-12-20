@@ -93,6 +93,22 @@
 				<source>The login is locked due to too many failed login attempts from your IP address.</source>
 				<target>La connexion a été bloquée en raison d'un trop grand nombre de tentatives de connexion infructueuses.</target>
 			</trans-unit>
+			<trans-unit id="unavailable.title">
+				<source>Protected page</source>
+				<target>Page protégée</target>
+			</trans-unit>
+			<trans-unit id="unavailable.message">
+				<source>This page is protected, and access to it is temporarily unavailable. Please contact the administrator of the site.</source>
+				<target>Cette page est protégée et son accès est momentanément indisponible. Veuillez contacter l'administrateur du site.</target>
+			</trans-unit>
+			<trans-unit id="plugin.page_password_form.settings.standalone">
+				<source>Display without the layout of the site</source>
+				<target>Afficher sans la mise en page du site</target>
+			</trans-unit>
+			<trans-unit id="plugin.page_password_form.settings.standalone.description">
+				<source>Shows the login page on its own, without the header, footer and styles of the site</source>
+				<target>Affiche la page de connexion seule, sans l'en-tête, le pied de page ni les styles du site</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

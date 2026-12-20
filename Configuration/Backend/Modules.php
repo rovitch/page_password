@@ -27,6 +27,10 @@ return [
                 'target' => ProtectedPagesController::class . '::revokeAction',
                 'methods' => ['POST'],
             ],
+            'createLoginPage' => [
+                'target' => ProtectedPagesController::class . '::createLoginPageAction',
+                'methods' => ['POST'],
+            ],
         ],
     ],
 ];

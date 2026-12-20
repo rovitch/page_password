@@ -15,15 +15,46 @@
 
     <f:be.pageRenderer includeJavaScriptModules="{0: '@typo3/backend/modal.js'}" />
 
-    <f:if condition="{loginPageIssues}">
-        <f:be.infobox state="2" title="{f:translate(key: '{ll}alert.configuration')}">
-            <ul>
-                <f:for each="{loginPageIssues}" as="issue" key="siteIdentifier">
-                    <li><f:translate key="{ll}alert.{issue}" arguments="{0: siteIdentifier}" /></li>
-                </f:for>
-            </ul>
-        </f:be.infobox>
-    </f:if>
+    <form id="pagepassword-create-login-page" action="{f:be.uri(route: 'web_pagepassword.createLoginPage')}" method="post"></form>
+    <f:for each="{loginPages}" as="loginPage" key="siteIdentifier">
+        <f:if condition="{loginPage.issue}">
+            <f:variable name="setupTitle" value="{f:translate(key: '{ll}setup.title')}" />
+            <f:if condition="{protectedPages}">
+                <f:variable name="setupTitle" value="{f:translate(key: '{ll}alert.configuration')}" />
+            </f:if>
+            <f:be.infobox state="{f:if(condition: protectedPages, then: 2, else: -1)}" title="{setupTitle}">
+                <p><f:translate key="{ll}alert.{loginPage.issue}" arguments="{0: siteIdentifier}" /></p>
+                <f:if condition="{loginPage.issue} == 'loginPageNotConfigured'">
+                    <f:if condition="{loginPage.canBeCreated}">
+                        <f:then>
+                            <button
+                                type="submit"
+                                form="pagepassword-create-login-page"
+                                name="site"
+                                value="{siteIdentifier}"
+                                class="btn btn-primary"
+                            >
+                                <core:icon identifier="actions-add" />
+                                <f:translate key="{ll}setup.createLoginPage" />
+                            </button>
+                        </f:then>
+                        <f:else><p><f:translate key="{ll}setup.askAdministrator" /></p></f:else>
+                    </f:if>
+                </f:if>
+            </f:be.infobox>
+        </f:if>
+        <f:variable name="detectedPageCount" value="{loginPage.detectedPages -> f:count()}" />
+        <f:if condition="{detectedPageCount} > 1">
+            <f:be.infobox state="-1" title="{f:translate(key: '{ll}alert.severalLoginPages', arguments: {0: siteIdentifier})}">
+                <ul>
+                    <f:for each="{loginPage.detectedPages}" as="detectedPage" iteration="iterator">
+                        <li>{detectedPage.title} [{detectedPage.uid}]<f:if condition="{iterator.isFirst}"> – <strong><f:translate key="{ll}alert.usedLoginPage" /></strong></f:if></li>
+                    </f:for>
+                </ul>
+                <p><f:translate key="{ll}alert.chooseLoginPage" /></p>
+            </f:be.infobox>
+        </f:if>
+    </f:for>
 
     <f:if condition="{protectedPages}">
         <f:then>
@@ -147,7 +178,9 @@
             </div>
         </f:then>
         <f:else>
-            <f:be.infobox state="-1" title="{f:translate(key: '{ll}list.empty')}" />
+            <f:be.infobox state="-1" title="{f:translate(key: '{ll}list.empty')}">
+                <p><f:translate key="{ll}setup.protectPage" /></p>
+            </f:be.infobox>
         </f:else>
     </f:if>
 </f:section>

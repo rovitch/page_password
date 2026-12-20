@@ -82,6 +82,18 @@
 			<trans-unit id="form.locked">
 				<source>The login is locked due to too many failed login attempts.</source>
 			</trans-unit>
+			<trans-unit id="unavailable.title">
+				<source>Protected page</source>
+			</trans-unit>
+			<trans-unit id="unavailable.message">
+				<source>This page is protected, and access to it is temporarily unavailable. Please contact the administrator of the site.</source>
+			</trans-unit>
+			<trans-unit id="plugin.page_password_form.settings.standalone">
+				<source>Display without the layout of the site</source>
+			</trans-unit>
+			<trans-unit id="plugin.page_password_form.settings.standalone.description">
+				<source>Shows the login page on its own, without the header, footer and styles of the site</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

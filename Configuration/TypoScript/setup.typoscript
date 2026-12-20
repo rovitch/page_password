@@ -17,3 +17,33 @@ lib.pagepasswordLogo {
     }
   }
 }
+
+# Login page without the layout of the site, see StandaloneLoginPageMiddleware
+pagepasswordLogin = PAGE
+pagepasswordLogin {
+  typeNum = 1766237400
+  # The internal page type must not end up in the canonical URL of EXT:seo
+  config.disableCanonical = 1
+  meta.viewport = width=device-width, initial-scale=1
+  meta.robots = noindex
+  includeCSS.pagepasswordReset = EXT:page_password/Resources/Public/assets/css/reset.min.css
+  10 = CONTENT
+  10 {
+    table = tt_content
+    select {
+      orderBy = sorting
+      where = {#colPos}=0
+    }
+    renderObj = CASE
+    renderObj {
+      key.field = CType
+      default =< tt_content
+      # Independent of the content element layout of the site
+      pagepassword_form = EXTBASEPLUGIN
+      pagepassword_form {
+        extensionName = PagePassword
+        pluginName = Form
+      }
+    }
+  }
+}

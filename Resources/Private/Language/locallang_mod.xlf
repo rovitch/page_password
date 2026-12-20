@@ -49,7 +49,7 @@
 				<source>Protected pages can not be unlocked</source>
 			</trans-unit>
 			<trans-unit id="alert.loginPageNotConfigured">
-				<source>No login page is set in the configuration of site "%s". Visitors get an error on its protected pages.</source>
+				<source>Site "%s" has no login page yet. Without it, visitors can not enter the password of protected pages.</source>
 			</trans-unit>
 			<trans-unit id="alert.loginPageNotFound">
 				<source>The login page of site "%s" does not exist or has been deleted.</source>
@@ -89,6 +89,36 @@
 			</trans-unit>
 			<trans-unit id="revoke.error">
 				<source>Access could not be revoked.</source>
+			</trans-unit>
+			<trans-unit id="alert.loginPageInvalidLink">
+				<source>The login page set in the configuration of site "%s" is not a page of TYPO3.</source>
+			</trans-unit>
+			<trans-unit id="alert.severalLoginPages">
+				<source>Several pages of site "%s" contain the login form</source>
+			</trans-unit>
+			<trans-unit id="alert.usedLoginPage">
+				<source>currently used</source>
+			</trans-unit>
+			<trans-unit id="alert.chooseLoginPage">
+				<source>Remove the form from the other pages, or choose the login page in the site configuration.</source>
+			</trans-unit>
+			<trans-unit id="setup.title">
+				<source>Set up page protection</source>
+			</trans-unit>
+			<trans-unit id="setup.createLoginPage">
+				<source>Create the login page</source>
+			</trans-unit>
+			<trans-unit id="setup.askAdministrator">
+				<source>Ask an administrator to create it in this module.</source>
+			</trans-unit>
+			<trans-unit id="setup.success">
+				<source>The login page "%s" has been created and is ready to use. Its logo and colors can be changed in its login form.</source>
+			</trans-unit>
+			<trans-unit id="setup.error">
+				<source>The login page could not be created.</source>
+			</trans-unit>
+			<trans-unit id="setup.protectPage">
+				<source>To protect a page, edit its properties, open the "Page protection" tab, enable the protection and set a password.</source>
 			</trans-unit>
 		</body>
 	</file>

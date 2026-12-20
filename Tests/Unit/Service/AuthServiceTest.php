@@ -11,11 +11,14 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LoggerTrait;
 use Rovitch\PagePassword\Service\AuthService;
+use Rovitch\PagePassword\Service\LoginPageService;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\InvalidPasswordHashException;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
 use TYPO3\CMS\Core\Routing\PageArguments;
+use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\RootlineUtility;
@@ -195,7 +198,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -270,7 +273,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -302,7 +305,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -325,7 +328,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -348,7 +351,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -376,7 +379,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -416,7 +419,7 @@ class AuthServiceTest extends UnitTestCase
         $rootlineUtility->method('get')->willReturn([]);
 
         $authService = new class (
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         ) extends AuthService {
@@ -455,7 +458,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -474,7 +477,7 @@ class AuthServiceTest extends UnitTestCase
 
         $authService = GeneralUtility::makeInstance(
             AuthService::class,
-            GeneralUtility::makeInstance(LinkService::class),
+            $this->createLoginPageService(),
             $this->logger,
             $this->createMock(SiteFinder::class)
         );
@@ -482,6 +485,16 @@ class AuthServiceTest extends UnitTestCase
         $authService = $authService->withRequest($this->createTestRequest());
 
         self::assertFalse($authService->attemptPageUnlock('test'));
+    }
+
+    private function createLoginPageService(): LoginPageService
+    {
+        return new LoginPageService(
+            GeneralUtility::makeInstance(LinkService::class),
+            $this->createMock(ConnectionPool::class),
+            $this->createMock(SiteFinder::class),
+            $this->createMock(FlexFormService::class),
+        );
     }
 
     private function createTestRequest(string $pageType = '0', int $pageId = 1): ServerRequestInterface

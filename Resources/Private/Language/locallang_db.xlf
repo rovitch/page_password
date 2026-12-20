@@ -25,6 +25,9 @@
 			<trans-unit id="sites.tx_pagepassword_default_login_page">
 				<source>Default login page</source>
 			</trans-unit>
+			<trans-unit id="sites.tx_pagepassword_default_login_page.description">
+				<source>Optional: without this setting, the page of the site that contains the login form is used.</source>
+			</trans-unit>
         </body>
     </file>
 </xliff>

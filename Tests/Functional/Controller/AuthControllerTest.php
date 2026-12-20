@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use Rovitch\PagePassword\Controller\AuthController;
 use Rovitch\PagePassword\Tests\Functional\Framework\FormHandling\FormDataFactory;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\Uri;
@@ -217,6 +218,73 @@ final class AuthControllerTest extends FunctionalTestCase
             $request = (new InternalRequest($slug))->withCookieParams([$cookie->getName() => $cookie->getValue()]);
             self::assertSame(303, $this->executeFrontendSubRequest($request)->getStatusCode());
         }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string, string}>
+     */
+    public static function unusableLoginPageProvider(): array
+    {
+        return [
+            'hidden login page' => [['hidden' => 1], '/protected-page', 'temporarily unavailable'],
+            'deleted login page' => [['deleted' => 1], '/subpage-inherit-protection', 'temporarily unavailable'],
+            'message in the language of the page' => [['hidden' => 1], '/fr/page-protegee', 'Page protégée'],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $loginPageFields
+     */
+    #[Test]
+    #[DataProvider('unusableLoginPageProvider')]
+    public function protectedPageStaysClosedWithoutUsableLoginPage(array $loginPageFields, string $slug, string $message): void
+    {
+        $this->get(ConnectionPool::class)->getConnectionForTable('pages')->update('pages', $loginPageFields, ['uid' => 4]);
+
+        $response = $this->executeFrontendSubRequest(new InternalRequest($slug));
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertStringContainsString('no-store', $response->getHeaderLine('Cache-Control'));
+        self::assertStringContainsString($message, (string)$response->getBody());
+    }
+
+    #[Test]
+    public function loginFormIsDisplayedInTheLayoutOfTheSiteByDefault(): void
+    {
+        $html = (string)$this->executeFrontendSubRequest(new InternalRequest('/protected-page'), null, true)->getBody();
+
+        self::assertStringContainsString('Site header', $html);
+        self::assertStringNotContainsString('reset.min.css', $html);
+    }
+
+    #[Test]
+    public function standaloneLoginFormUnlocksThePage(): void
+    {
+        $connection = $this->get(ConnectionPool::class)->getConnectionForTable('tt_content');
+        $flexForm = (string)$connection->select(['pi_flexform'], 'tt_content', ['uid' => 2])->fetchOne();
+        $standalone = '<field index="settings.standalone"><value index="vDEF">1</value></field>';
+        $connection->update(
+            'tt_content',
+            ['pi_flexform' => str_replace('<language index="lDEF">', '<language index="lDEF">' . $standalone, $flexForm)],
+            ['uid' => 2]
+        );
+
+        $html = (string)$this->executeFrontendSubRequest(new InternalRequest('/protected-page'), null, true)->getBody();
+        self::assertStringNotContainsString('Site header', $html);
+        self::assertStringContainsString('reset.min.css', $html);
+        self::assertStringContainsString('pagePassword.addCustomStyles(`#db5151`, `#e79b32`);', $html);
+        self::assertStringContainsString('/user_upload/your_logo_light.png', $html);
+        self::assertStringNotContainsString('type=1766237400', $html);
+
+        // Other pages keep the layout of the site
+        self::assertStringContainsString(
+            'Site header',
+            (string)$this->executeFrontendSubRequest(new InternalRequest('/'))->getBody()
+        );
+
+        $cookie = $this->loginWithValidPassword('/protected-page');
+        $request = (new InternalRequest('/protected-page'))->withCookieParams([$cookie->getName() => $cookie->getValue()]);
+        self::assertSame(200, $this->executeFrontendSubRequest($request)->getStatusCode());
     }
 
     #[Test]

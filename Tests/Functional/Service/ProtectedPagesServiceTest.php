@@ -11,6 +11,7 @@ use Rovitch\PagePassword\Service\ProtectedPagesService;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
+use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -35,7 +36,12 @@ final class ProtectedPagesServiceTest extends FunctionalTestCase
         $this->subject = new ProtectedPagesService(
             $this->get(ConnectionPool::class),
             $this->get(SiteFinder::class),
-            new LoginPageService($this->get(LinkService::class)),
+            new LoginPageService(
+                $this->get(LinkService::class),
+                $this->get(ConnectionPool::class),
+                $this->get(SiteFinder::class),
+                $this->get(FlexFormService::class),
+            ),
             new PasswordHashFactory(),
         );
     }

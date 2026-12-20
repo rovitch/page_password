@@ -1,0 +1,5 @@
+"pages",,,,,
+,"uid","pid","title","slug","perms_everybody"
+,1,0,"Home","/",1
+,10,1,"Alpha","/alpha",1
+,12,10,"Inherits only","/alpha/inherits-only",1

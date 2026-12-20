@@ -1,4 +1,6 @@
 page = PAGE
 page {
+  5 = TEXT
+  5.value = <header>Site header</header>
   10 < styles.content.get
 }

@@ -1,0 +1,11 @@
+base: '/'
+rootPageId: 1
+languages:
+  -
+    title: English
+    enabled: true
+    languageId: '0'
+    base: /
+    locale: en_US.utf8
+    navigationTitle: English
+    flag: us

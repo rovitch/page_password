@@ -7,20 +7,16 @@ namespace Rovitch\PagePassword\Tests\Functional\Controller\Backend;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use Rovitch\PagePassword\Controller\Backend\ProtectedPagesController;
-use TYPO3\CMS\Backend\Module\ModuleProvider;
-use TYPO3\CMS\Backend\Routing\Route;
-use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use Rovitch\PagePassword\Tests\Functional\Framework\ModuleRequestTrait;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Http\NormalizedParams;
-use TYPO3\CMS\Core\Http\ServerRequest;
-use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 #[CoversClass(ProtectedPagesController::class)]
 final class ProtectedPagesControllerTest extends FunctionalTestCase
 {
+    use ModuleRequestTrait;
+
     protected array $coreExtensionsToLoad = ['typo3/cms-fluid-styled-content'];
 
     protected array $testExtensionsToLoad = ['rovitch/page-password'];
@@ -112,28 +108,5 @@ final class ProtectedPagesControllerTest extends FunctionalTestCase
         self::assertSame(200, $response->getStatusCode());
 
         return (string)$response->getBody();
-    }
-
-    private function createModuleRequest(int $userId): ServerRequestInterface
-    {
-        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Database/be_users.csv');
-        $backendUser = $this->setUpBackendUser($userId);
-        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($backendUser);
-
-        $module = $this->get(ModuleProvider::class)->getModule('web_pagepassword');
-        self::assertNotNull($module);
-
-        $request = new ServerRequest('https://localhost/typo3/module/web/page-password', 'GET');
-        $request = $request
-            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE)
-            ->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request))
-            ->withAttribute('module', $module)
-            ->withAttribute('route', new Route($module->getPath(), [
-                'packageName' => 'rovitch/page-password',
-                '_identifier' => 'web_pagepassword',
-            ]));
-        $GLOBALS['TYPO3_REQUEST'] = $request;
-
-        return $request;
     }
 }
