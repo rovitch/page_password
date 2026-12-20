@@ -34,6 +34,26 @@ final class PageUtility
     }
 
     /**
+     * @param array<int|string> $page
+     * @return int
+     */
+    public static function extractAccessRevokedAt(array $page): int
+    {
+        return (int)($page['tx_pagepassword_access_revoked_at'] ?? 0);
+    }
+
+    /**
+     * Visitors who unlocked the page before this point in time have to enter the password again
+     *
+     * @param array<int|string> $page
+     * @return int
+     */
+    public static function extractAccessInvalidatedAt(array $page): int
+    {
+        return max(self::extractPagePasswordChangedAt($page), self::extractAccessRevokedAt($page));
+    }
+
+    /**
      * @param array<int, array<int|string>> $rootLine
      * @return bool
      */

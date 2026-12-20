@@ -6,13 +6,18 @@ namespace Rovitch\PagePassword\Service;
 
 use Doctrine\DBAL\Exception;
 use Rovitch\PagePassword\Utility\PageUtility;
+use TYPO3\CMS\Backend\Routing\PreviewUriBuilder;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Crypto\PasswordHashing\InvalidPasswordHashException;
+use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\WorkspaceRestriction;
+use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Type\Bitmask\Permission;
@@ -23,16 +28,21 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class ProtectedPagesService
 {
+    public const WARNING_UNUSABLE_PASSWORD = 'unusablePassword';
+    public const WARNING_IS_LOGIN_PAGE = 'isLoginPage';
+
     public function __construct(
         private readonly ConnectionPool $connectionPool,
         private readonly SiteFinder $siteFinder,
+        private readonly LoginPageService $loginPageService,
+        private readonly PasswordHashFactory $passwordHashFactory,
     ) {}
 
     /**
      * Translations are listed separately, since protection fields may differ per language.
      *
      * @param BackendUserAuthentication $user
-     * @return list<array{record: array<string, mixed>, path: string, language: SiteLanguage|null, languageId: int, extendToSubpages: bool, passwordChangedAt: int, editable: bool}>
+     * @return list<array{record: array<string, mixed>, path: string, site: Site|null, language: SiteLanguage|null, languageId: int, extendToSubpages: bool, passwordChangedAt: int, accessRevokedAt: int, editable: bool, previewUri: string, warnings: list<self::WARNING_*>}>
      * @throws Exception
      */
     public function findAccessibleByUser(BackendUserAuthentication $user): array
@@ -50,14 +60,23 @@ class ProtectedPagesService
                 continue;
             }
 
+            $site = $this->resolveSite($defaultLanguagePageId);
+            $warnings = $this->findWarnings($record, $defaultLanguagePageId, $site);
+            // The password hash must never reach the view
+            unset($record['tx_pagepassword_password']);
+
             $protectedPages[] = [
                 'record' => $record,
                 'path' => (string)($accessiblePage['_thePathFull'] ?? ''),
-                'language' => $this->resolveLanguage($defaultLanguagePageId, $languageId),
+                'site' => $site,
+                'language' => $this->resolveLanguage($site, $languageId),
                 'languageId' => $languageId,
                 'extendToSubpages' => PageUtility::extendsProtectionToSubpages($record),
                 'passwordChangedAt' => PageUtility::extractPagePasswordChangedAt($record),
+                'accessRevokedAt' => PageUtility::extractAccessRevokedAt($record),
                 'editable' => $this->isEditable($user, $accessiblePage, $record),
+                'previewUri' => $this->buildPreviewUri($accessiblePage, $defaultLanguagePageId, $languageId),
+                'warnings' => $warnings,
             ];
         }
 
@@ -82,7 +101,7 @@ class ProtectedPagesService
             ->add(GeneralUtility::makeInstance(DeletedRestriction::class))
             ->add(GeneralUtility::makeInstance(WorkspaceRestriction::class, 0));
 
-        $records = $queryBuilder
+        return $queryBuilder
             ->select('*')
             ->from('pages')
             ->where(
@@ -90,19 +109,71 @@ class ProtectedPagesService
             )
             ->executeQuery()
             ->fetchAllAssociative();
-
-        // The password hash must never reach the view
-        return array_map(static function (array $record): array {
-            unset($record['tx_pagepassword_password']);
-            return $record;
-        }, $records);
     }
 
-    private function resolveLanguage(int $pageId, int $languageId): ?SiteLanguage
+    /**
+     * @param array<string, mixed> $defaultLanguagePage
+     * @return string Empty if the page can not be displayed in the frontend
+     */
+    private function buildPreviewUri(array $defaultLanguagePage, int $pageId, int $languageId): string
+    {
+        $doktype = (int)$defaultLanguagePage['doktype'];
+        if ($doktype === PageRepository::DOKTYPE_SYSFOLDER || $doktype === PageRepository::DOKTYPE_SPACER) {
+            return '';
+        }
+
+        return (string)PreviewUriBuilder::create($pageId)->withLanguage($languageId)->buildUri();
+    }
+
+    /**
+     * @param array<string, mixed> $record
+     * @return list<self::WARNING_*>
+     */
+    private function findWarnings(array $record, int $defaultLanguagePageId, ?Site $site): array
+    {
+        $warnings = [];
+        if (!$this->hasUsablePassword($record)) {
+            $warnings[] = self::WARNING_UNUSABLE_PASSWORD;
+        }
+        // The login page always stays accessible, see AuthMiddleware
+        if ($site !== null && $this->loginPageService->getLoginPageId($site) === $defaultLanguagePageId) {
+            $warnings[] = self::WARNING_IS_LOGIN_PAGE;
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * @param array<string, mixed> $record
+     */
+    private function hasUsablePassword(array $record): bool
+    {
+        $hash = PageUtility::extractPagePassword($record);
+        if ($hash === '') {
+            return false;
+        }
+        try {
+            $this->passwordHashFactory->get($hash, 'BE');
+            return true;
+        } catch (InvalidPasswordHashException) {
+            return false;
+        }
+    }
+
+    private function resolveSite(int $pageId): ?Site
     {
         try {
-            return $this->siteFinder->getSiteByPageId($pageId)->getLanguageById($languageId);
-        } catch (SiteNotFoundException|\InvalidArgumentException) {
+            return $this->siteFinder->getSiteByPageId($pageId);
+        } catch (SiteNotFoundException) {
+            return null;
+        }
+    }
+
+    private function resolveLanguage(?Site $site, int $languageId): ?SiteLanguage
+    {
+        try {
+            return $site?->getLanguageById($languageId);
+        } catch (\InvalidArgumentException) {
             return null;
         }
     }

@@ -50,6 +50,7 @@ defined('TYPO3') || die();
                 'tx_pagepassword_extend_to_subpages',
                 'tx_pagepassword_password',
                 'tx_pagepassword_password_changed_at',
+                'tx_pagepassword_access_revoked_at',
             ],
         );
         // @extensionScannerIgnoreLine

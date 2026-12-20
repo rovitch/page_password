@@ -146,7 +146,7 @@ class AuthService
         }
 
         $protectedPageId = PageUtility::extractPageId($protectedPage);
-        $passwordChangedAt = PageUtility::extractPagePasswordChangedAt($protectedPage);
+        $accessInvalidatedAt = PageUtility::extractAccessInvalidatedAt($protectedPage);
 
         $matchingUnlockedPages = array_filter(
             $this->unlockedPages,
@@ -159,7 +159,7 @@ class AuthService
 
         $candidate = reset($matchingUnlockedPages);
 
-        $accessGranted = isset($candidate['timestamp']) && $candidate['timestamp'] > $passwordChangedAt;
+        $accessGranted = isset($candidate['timestamp']) && $candidate['timestamp'] > $accessInvalidatedAt;
 
         if (!$accessGranted) {
             $this->logger->debug('Timestamp outdated, remove page access from user session data');

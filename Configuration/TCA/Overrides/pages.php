@@ -63,6 +63,11 @@ ExtensionManagementUtility::addTCAcolumns(
                 'type' => 'passthrough',
             ],
         ],
+        'tx_pagepassword_access_revoked_at' => [
+            'config' => [
+                'type' => 'passthrough',
+            ],
+        ],
     ],
 );
 ExtensionManagementUtility::addToAllTCAtypes(

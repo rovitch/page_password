@@ -23,6 +23,10 @@ return [
             '_default' => [
                 'target' => ProtectedPagesController::class . '::handleRequest',
             ],
+            'revoke' => [
+                'target' => ProtectedPagesController::class . '::revokeAction',
+                'methods' => ['POST'],
+            ],
         ],
     ],
 ];

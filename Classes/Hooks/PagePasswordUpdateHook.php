@@ -26,6 +26,8 @@ class PagePasswordUpdateHook
 
         if (!empty($incomingFieldArray['tx_pagepassword_password'])) {
             $incomingFieldArray['tx_pagepassword_password_changed_at'] = time();
+            // A new password invalidates all granted access, an earlier revocation is obsolete
+            $incomingFieldArray['tx_pagepassword_access_revoked_at'] = 0;
         }
     }
 }

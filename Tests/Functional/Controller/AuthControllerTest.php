@@ -11,8 +11,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use Rovitch\PagePassword\Controller\AuthController;
 use Rovitch\PagePassword\Tests\Functional\Framework\FormHandling\FormDataFactory;
+use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\Uri;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -191,6 +194,29 @@ final class AuthControllerTest extends FunctionalTestCase
 
         self::assertNotInstanceOf(RedirectResponse::class, $response);
         self::assertSame(200, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function unlockedPageRequiresPasswordAgainAfterRevocation(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Database/be_users.csv');
+        $cookie = $this->loginWithValidPassword('/protected-page');
+        // The subpage inherits the protection: its cached rootline has to be renewed as well
+        foreach (['/protected-page', '/subpage-inherit-protection'] as $slug) {
+            $request = (new InternalRequest($slug))->withCookieParams([$cookie->getName() => $cookie->getValue()]);
+            self::assertSame(200, $this->executeFrontendSubRequest($request)->getStatusCode());
+        }
+
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->setUpBackendUser(1));
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start(['pages' => [2 => ['tx_pagepassword_access_revoked_at' => time()]]], []);
+        $dataHandler->process_datamap();
+        self::assertSame([], $dataHandler->errorLog);
+
+        foreach (['/protected-page', '/subpage-inherit-protection'] as $slug) {
+            $request = (new InternalRequest($slug))->withCookieParams([$cookie->getName() => $cookie->getValue()]);
+            self::assertSame(303, $this->executeFrontendSubRequest($request)->getStatusCode());
+        }
     }
 
     #[Test]

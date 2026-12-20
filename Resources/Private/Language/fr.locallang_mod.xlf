@@ -35,6 +35,10 @@
 				<source>Actions</source>
 				<target>Actions</target>
 			</trans-unit>
+			<trans-unit id="list.view">
+				<source>View page</source>
+				<target>Afficher la page</target>
+			</trans-unit>
 			<trans-unit id="list.edit">
 				<source>Edit page properties</source>
 				<target>Modifier les propriétés de la page</target>
@@ -54,6 +58,66 @@
 			<trans-unit id="list.empty">
 				<source>No protected pages found</source>
 				<target>Aucune page protégée</target>
+			</trans-unit>
+			<trans-unit id="alert.configuration">
+				<source>Protected pages can not be unlocked</source>
+				<target>Les pages protégées ne peuvent pas être déverrouillées</target>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotConfigured">
+				<source>No login page is set in the configuration of site "%s". Visitors get an error on its protected pages.</source>
+				<target>Aucune page de connexion n'est définie dans la configuration du site « %s ». Les visiteurs obtiendront une erreur sur les pages protégées.</target>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotFound">
+				<source>The login page of site "%s" does not exist or has been deleted.</source>
+				<target>La page de connexion du site « %s » n'existe pas ou a été supprimée.</target>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotVisible">
+				<source>The login page of site "%s" is hidden or outside of its publication period.</source>
+				<target>La page de connexion du site « %s » est masquée ou en dehors de la période de publication.</target>
+			</trans-unit>
+			<trans-unit id="warning.unusablePassword">
+				<source>No valid password is set: nobody can unlock this page.</source>
+				<target>Aucun mot de passe valide n'est défini : personne ne pourra déverrouiller cette page.</target>
+			</trans-unit>
+			<trans-unit id="warning.isLoginPage">
+				<source>This is the login page of the site: it stays accessible without password.</source>
+				<target>Cette page est la page de connexion du site : elle reste accessible sans mot de passe.</target>
+			</trans-unit>
+			<trans-unit id="list.coveredSubpages">
+				<source>Protected subpages: %s</source>
+				<target>Sous-pages protégées : %s</target>
+			</trans-unit>
+			<trans-unit id="list.moreSubpages">
+				<source>and %s more</source>
+				<target>et %s de plus</target>
+			</trans-unit>
+			<trans-unit id="list.accessRevokedAt">
+				<source>Access revoked:</source>
+				<target>Accès révoqués :</target>
+			</trans-unit>
+			<trans-unit id="revoke.button">
+				<source>Revoke access</source>
+				<target>Révoquer les accès</target>
+			</trans-unit>
+			<trans-unit id="revoke.confirm">
+				<source>All visitors who unlocked "%s" will have to enter the password again. The password itself does not change.</source>
+				<target>Tous les visiteurs ayant déverrouillé « %s » devront saisir à nouveau le mot de passe. Le mot de passe ne change pas.</target>
+			</trans-unit>
+			<trans-unit id="revoke.confirmLanguage">
+				<source>Only the "%s" version of the page is affected, access to its other languages is kept.</source>
+				<target>Seule la version « %s » de la page est concernée, les accès aux autres langues sont conservés.</target>
+			</trans-unit>
+			<trans-unit id="revoke.cancel">
+				<source>Cancel</source>
+				<target>Annuler</target>
+			</trans-unit>
+			<trans-unit id="revoke.success">
+				<source>Access to "%s" has been revoked.</source>
+				<target>Les accès à « %s » ont été révoqués.</target>
+			</trans-unit>
+			<trans-unit id="revoke.error">
+				<source>Access could not be revoked.</source>
+				<target>Les accès n'ont pas pu être révoqués.</target>
 			</trans-unit>
 		</body>
 	</file>

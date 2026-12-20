@@ -117,4 +117,18 @@ class PageUtilityTest extends UnitTestCase
     {
         self::assertEquals($expectedProtectionStatus, PageUtility::hasActiveProtection($pageHierarchy));
     }
+
+    #[Test]
+    public function accessIsInvalidatedByTheLatestOfPasswordChangeAndRevocation(): void
+    {
+        self::assertSame(0, PageUtility::extractAccessInvalidatedAt([]));
+        self::assertSame(20, PageUtility::extractAccessInvalidatedAt([
+            'tx_pagepassword_password_changed_at' => 10,
+            'tx_pagepassword_access_revoked_at' => 20,
+        ]));
+        self::assertSame(30, PageUtility::extractAccessInvalidatedAt([
+            'tx_pagepassword_password_changed_at' => 30,
+            'tx_pagepassword_access_revoked_at' => 20,
+        ]));
+    }
 }

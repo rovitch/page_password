@@ -13,8 +13,21 @@
     <h1><f:translate key="{ll}module.title" /></h1>
     <p><f:translate key="{ll}module.description" /></p>
 
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@typo3/backend/modal.js'}" />
+
+    <f:if condition="{loginPageIssues}">
+        <f:be.infobox state="2" title="{f:translate(key: '{ll}alert.configuration')}">
+            <ul>
+                <f:for each="{loginPageIssues}" as="issue" key="siteIdentifier">
+                    <li><f:translate key="{ll}alert.{issue}" arguments="{0: siteIdentifier}" /></li>
+                </f:for>
+            </ul>
+        </f:be.infobox>
+    </f:if>
+
     <f:if condition="{protectedPages}">
         <f:then>
+            <form id="pagepassword-revoke" action="{f:be.uri(route: 'web_pagepassword.revoke')}" method="post"></form>
             <div class="table-fit">
                 <table class="table table-striped table-hover">
                     <thead>
@@ -33,6 +46,12 @@
                                     <core:iconForRecord table="pages" row="{protectedPage.record}" />
                                     <strong>{protectedPage.record.title}</strong> [{protectedPage.record.uid}]<br>
                                     <small class="text-body-secondary">{protectedPage.path}</small>
+                                    <f:for each="{protectedPage.warnings}" as="warning">
+                                        <div class="text-danger">
+                                            <core:icon identifier="actions-exclamation-triangle" />
+                                            <f:translate key="{ll}warning.{warning}" />
+                                        </div>
+                                    </f:for>
                                 </td>
                                 <td>
                                     <f:if condition="{protectedPage.language}">
@@ -48,14 +67,45 @@
                                         <f:then><span class="badge badge-success"><f:translate key="{ll}list.yes" /></span></f:then>
                                         <f:else><span class="badge badge-secondary"><f:translate key="{ll}list.no" /></span></f:else>
                                     </f:if>
+                                    <f:variable name="subpages" value="{coveredSubpages.{protectedPage.record.uid}}" />
+                                    <f:if condition="{subpages}">
+                                        <f:variable name="subpageCount" value="{subpages -> f:count()}" />
+                                        <details>
+                                            <summary><f:translate key="{ll}list.coveredSubpages" arguments="{0: subpageCount}" /></summary>
+                                            <ul class="mb-0">
+                                                <f:for each="{subpages}" as="subpage" iteration="iterator">
+                                                    <f:if condition="{iterator.cycle} <= {maximumSubpages}">
+                                                        <li>{subpage.title} [{subpage.uid}]</li>
+                                                    </f:if>
+                                                </f:for>
+                                                <f:if condition="{subpageCount} > {maximumSubpages}">
+                                                    <li><f:translate key="{ll}list.moreSubpages" arguments="{0: '{subpageCount - maximumSubpages}'}" /></li>
+                                                </f:if>
+                                            </ul>
+                                        </details>
+                                    </f:if>
                                 </td>
                                 <td>
                                     <f:if condition="{protectedPage.passwordChangedAt}">
                                         <f:then><f:format.date format="{dateTimeFormat}">@{protectedPage.passwordChangedAt}</f:format.date></f:then>
                                         <f:else><f:translate key="{ll}list.unknown" /></f:else>
                                     </f:if>
+                                    <f:if condition="{protectedPage.accessRevokedAt}">
+                                        <br><small class="text-body-secondary"><f:translate key="{ll}list.accessRevokedAt" /> <f:format.date format="{dateTimeFormat}">@{protectedPage.accessRevokedAt}</f:format.date></small>
+                                    </f:if>
                                 </td>
                                 <td class="col-control">
+                                    <f:if condition="{protectedPage.previewUri}">
+                                        <a
+                                            href="{protectedPage.previewUri}"
+                                            target="_blank"
+                                            class="btn btn-default btn-sm"
+                                            title="{f:translate(key: '{ll}list.view')}"
+                                        >
+                                            <core:icon identifier="actions-view-page" />
+                                            <span class="visually-hidden"><f:translate key="{ll}list.view" /></span>
+                                        </a>
+                                    </f:if>
                                     <f:if condition="{protectedPage.editable}">
                                         <be:link.editRecord
                                             table="pages"
@@ -67,6 +117,27 @@
                                             <core:icon identifier="actions-open" />
                                             <span class="visually-hidden"><f:translate key="{ll}list.edit" /></span>
                                         </be:link.editRecord>
+                                        <f:variable name="confirmation" value="{f:translate(key: '{ll}revoke.confirm', arguments: {0: protectedPage.record.title})}" />
+                                        <f:variable name="languageCount" value="{protectedPage.site.languages -> f:count()}" />
+                                        <f:if condition="{languageCount} > 1 && {protectedPage.language}">
+                                            <f:variable name="confirmation" value="{confirmation} {f:translate(key: '{ll}revoke.confirmLanguage', arguments: {0: protectedPage.language.title})}" />
+                                        </f:if>
+                                        <button
+                                            type="submit"
+                                            form="pagepassword-revoke"
+                                            name="uid"
+                                            value="{protectedPage.record.uid}"
+                                            class="btn btn-default btn-sm t3js-modal-trigger"
+                                            title="{f:translate(key: '{ll}revoke.button')}"
+                                            data-severity="warning"
+                                            data-title="{f:translate(key: '{ll}revoke.button')}"
+                                            data-content="{confirmation}"
+                                            data-button-close-text="{f:translate(key: '{ll}revoke.cancel')}"
+                                            data-button-ok-text="{f:translate(key: '{ll}revoke.button')}"
+                                        >
+                                            <core:icon identifier="actions-logout" />
+                                            <span class="visually-hidden"><f:translate key="{ll}revoke.button" /></span>
+                                        </button>
                                     </f:if>
                                 </td>
                             </tr>

@@ -58,6 +58,17 @@ class AuthServiceTest extends UnitTestCase
                 ],
                 true,
             ],
+            'access unlocked after revocation' => [
+                [
+                    [
+                        'uid' => 1,
+                        'tx_pagepassword_enable' => 1,
+                        'tx_pagepassword_password_changed_at' => time(),
+                        'tx_pagepassword_access_revoked_at' => time(),
+                    ],
+                ],
+                true,
+            ],
             'unauthenticated user accessing protected page' => [
                 [
                     [

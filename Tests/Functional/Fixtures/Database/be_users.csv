@@ -1,4 +1,8 @@
-"be_users",,,,,,
-,"uid","pid","username","admin","db_mountpoints","options"
-,1,0,"admin",1,"",0
-,2,0,"editor",0,"20",0
+"be_groups",,,,,,,
+,"uid","pid","title","tables_select","tables_modify","pagetypes_select",
+,1,0,"Editors","pages","pages","1",
+"be_users",,,,,,,
+,"uid","pid","username","admin","db_mountpoints","options","usergroup"
+,1,0,"admin",1,"",0,""
+,2,0,"editor",0,"20",0,""
+,3,0,"editor_home",0,"1",0,"1"

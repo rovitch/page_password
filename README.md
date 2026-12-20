@@ -12,7 +12,9 @@ PagePassword provides a simple way to restrict access to specific pages and thei
 - 🛡️ **Easy setup**: Simple configuration through TYPO3 backend
 - 🎨 **Customizable**: Flexible styling
 - 🌐 **Multi-language support**: Works with TYPO3 localization
-- 📋 **Backend overview**: List all protected pages in a dedicated backend module
+- 📋 **Backend overview**: List all protected pages and the subpages they cover in a dedicated backend module
+- 🚨 **Configuration alerts**: Spot missing passwords and login page misconfigurations
+- 🔁 **Access revocation**: Make visitors enter the password again without changing it
 - ⚡ **Performance optimized**: Minimal impact on site performance
 
 ## Customization
@@ -43,6 +45,9 @@ PagePassword provides a simple way to restrict access to specific pages and thei
 composer require rovitch/page-password
 ```
 Go to `maintenance` -> `Analyze Database Structure` and apply database changes
+
+> [!IMPORTANT]
+> Also apply database changes after each update: a new version may add fields to the `pages` table.
 
 ## Setup
 

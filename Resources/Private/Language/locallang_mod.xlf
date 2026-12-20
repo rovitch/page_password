@@ -27,6 +27,9 @@
 			<trans-unit id="list.actions">
 				<source>Actions</source>
 			</trans-unit>
+			<trans-unit id="list.view">
+				<source>View page</source>
+			</trans-unit>
 			<trans-unit id="list.edit">
 				<source>Edit page properties</source>
 			</trans-unit>
@@ -41,6 +44,51 @@
 			</trans-unit>
 			<trans-unit id="list.empty">
 				<source>No protected pages found</source>
+			</trans-unit>
+			<trans-unit id="alert.configuration">
+				<source>Protected pages can not be unlocked</source>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotConfigured">
+				<source>No login page is set in the configuration of site "%s". Visitors get an error on its protected pages.</source>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotFound">
+				<source>The login page of site "%s" does not exist or has been deleted.</source>
+			</trans-unit>
+			<trans-unit id="alert.loginPageNotVisible">
+				<source>The login page of site "%s" is hidden or outside of its publication period.</source>
+			</trans-unit>
+			<trans-unit id="warning.unusablePassword">
+				<source>No valid password is set: nobody can unlock this page.</source>
+			</trans-unit>
+			<trans-unit id="warning.isLoginPage">
+				<source>This is the login page of the site: it stays accessible without password.</source>
+			</trans-unit>
+			<trans-unit id="list.coveredSubpages">
+				<source>Protected subpages: %s</source>
+			</trans-unit>
+			<trans-unit id="list.moreSubpages">
+				<source>and %s more</source>
+			</trans-unit>
+			<trans-unit id="list.accessRevokedAt">
+				<source>Access revoked:</source>
+			</trans-unit>
+			<trans-unit id="revoke.button">
+				<source>Revoke access</source>
+			</trans-unit>
+			<trans-unit id="revoke.confirm">
+				<source>All visitors who unlocked "%s" will have to enter the password again. The password itself does not change.</source>
+			</trans-unit>
+			<trans-unit id="revoke.confirmLanguage">
+				<source>Only the "%s" version of the page is affected, access to its other languages is kept.</source>
+			</trans-unit>
+			<trans-unit id="revoke.cancel">
+				<source>Cancel</source>
+			</trans-unit>
+			<trans-unit id="revoke.success">
+				<source>Access to "%s" has been revoked.</source>
+			</trans-unit>
+			<trans-unit id="revoke.error">
+				<source>Access could not be revoked.</source>
 			</trans-unit>
 		</body>
 	</file>
