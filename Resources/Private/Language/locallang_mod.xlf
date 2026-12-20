@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:page_password/Resources/Private/Language/locallang_mod.xlf" date="2026-12-20T12:00:00Z" product-name="page_password">
+		<header/>
+		<body>
+			<trans-unit id="module.title">
+				<source>Page protection</source>
+			</trans-unit>
+			<trans-unit id="module.shortDescription">
+				<source>Overview of password protected pages</source>
+			</trans-unit>
+			<trans-unit id="module.description">
+				<source>Lists all pages that have password protection enabled.</source>
+			</trans-unit>
+			<trans-unit id="list.page">
+				<source>Page</source>
+			</trans-unit>
+			<trans-unit id="list.language">
+				<source>Language</source>
+			</trans-unit>
+			<trans-unit id="list.extendToSubpages">
+				<source>Extended to subpages</source>
+			</trans-unit>
+			<trans-unit id="list.passwordChangedAt">
+				<source>Password last changed</source>
+			</trans-unit>
+			<trans-unit id="list.actions">
+				<source>Actions</source>
+			</trans-unit>
+			<trans-unit id="list.edit">
+				<source>Edit page properties</source>
+			</trans-unit>
+			<trans-unit id="list.yes">
+				<source>Yes</source>
+			</trans-unit>
+			<trans-unit id="list.no">
+				<source>No</source>
+			</trans-unit>
+			<trans-unit id="list.unknown">
+				<source>Unknown</source>
+			</trans-unit>
+			<trans-unit id="list.empty">
+				<source>No protected pages found</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

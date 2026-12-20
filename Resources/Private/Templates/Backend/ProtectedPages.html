@@ -1,0 +1,84 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:page_password/Resources/Private/Language/locallang_mod.xlf:" />
+
+    <h1><f:translate key="{ll}module.title" /></h1>
+    <p><f:translate key="{ll}module.description" /></p>
+
+    <f:if condition="{protectedPages}">
+        <f:then>
+            <div class="table-fit">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th><f:translate key="{ll}list.page" /></th>
+                            <th><f:translate key="{ll}list.language" /></th>
+                            <th><f:translate key="{ll}list.extendToSubpages" /></th>
+                            <th><f:translate key="{ll}list.passwordChangedAt" /></th>
+                            <th class="col-control"><span class="visually-hidden"><f:translate key="{ll}list.actions" /></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{protectedPages}" as="protectedPage">
+                            <tr>
+                                <td>
+                                    <core:iconForRecord table="pages" row="{protectedPage.record}" />
+                                    <strong>{protectedPage.record.title}</strong> [{protectedPage.record.uid}]<br>
+                                    <small class="text-body-secondary">{protectedPage.path}</small>
+                                </td>
+                                <td>
+                                    <f:if condition="{protectedPage.language}">
+                                        <f:then>
+                                            <core:icon identifier="{protectedPage.language.flagIdentifier}" />
+                                            {protectedPage.language.title}
+                                        </f:then>
+                                        <f:else>{protectedPage.languageId}</f:else>
+                                    </f:if>
+                                </td>
+                                <td>
+                                    <f:if condition="{protectedPage.extendToSubpages}">
+                                        <f:then><span class="badge badge-success"><f:translate key="{ll}list.yes" /></span></f:then>
+                                        <f:else><span class="badge badge-secondary"><f:translate key="{ll}list.no" /></span></f:else>
+                                    </f:if>
+                                </td>
+                                <td>
+                                    <f:if condition="{protectedPage.passwordChangedAt}">
+                                        <f:then><f:format.date format="{dateTimeFormat}">@{protectedPage.passwordChangedAt}</f:format.date></f:then>
+                                        <f:else><f:translate key="{ll}list.unknown" /></f:else>
+                                    </f:if>
+                                </td>
+                                <td class="col-control">
+                                    <f:if condition="{protectedPage.editable}">
+                                        <be:link.editRecord
+                                            table="pages"
+                                            uid="{protectedPage.record.uid}"
+                                            returnUrl="{f:be.uri(route: 'web_pagepassword')}"
+                                            class="btn btn-default btn-sm"
+                                            title="{f:translate(key: '{ll}list.edit')}"
+                                        >
+                                            <core:icon identifier="actions-open" />
+                                            <span class="visually-hidden"><f:translate key="{ll}list.edit" /></span>
+                                        </be:link.editRecord>
+                                    </f:if>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+        </f:then>
+        <f:else>
+            <f:be.infobox state="-1" title="{f:translate(key: '{ll}list.empty')}" />
+        </f:else>
+    </f:if>
+</f:section>
+
+</html>

@@ -1,0 +1,12 @@
+"pages",,,,,,,,,,,,,
+,"uid","pid","title","sys_language_uid","l10n_parent","hidden","deleted","perms_everybody","tx_pagepassword_enable","tx_pagepassword_extend_to_subpages","tx_pagepassword_password","tx_pagepassword_password_changed_at"
+,1,0,"Home",0,0,0,0,0,0,0,"",0
+,10,1,"Alpha",0,0,0,0,0,1,1,"secret-hash",1700000000
+,11,1,"Alpha FR",1,10,0,0,0,1,0,"secret-hash",0
+,12,10,"Inherits only",0,0,0,0,0,0,0,"",0
+,13,1,"Hidden",0,0,1,0,0,1,0,"secret-hash",1700000000
+,14,1,"Deleted",0,0,0,1,0,1,0,"secret-hash",1700000000
+,20,1,"Mounted",0,0,0,0,1,0,0,"",0
+,21,20,"Readable",0,0,0,0,1,1,0,"secret-hash",1700000000
+,22,20,"Not readable",0,0,0,0,0,1,0,"secret-hash",1700000000
+,23,1,"Outside of mount",0,0,0,0,1,1,0,"secret-hash",1700000000
