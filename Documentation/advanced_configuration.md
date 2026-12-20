@@ -49,3 +49,54 @@ Earlier versions required a backend layout and a TypoScript condition to hide th
 ## Limit login attempts
 
 By default, the login is locked for an IP address after 5 failed attempts in 15 minutes. Both values can be changed in the extension configuration of `page_password`. Set the number of attempts to `0` to turn the limit off.
+
+## Grant access with an event listener
+
+Before the decision is applied, the extension dispatches the PSR-14 event `Rovitch\PagePassword\Event\BeforeAccessIsGrantedEvent`. A listener can grant access to a protected page by its own rules, for example to an IP range or to logged-in editors.
+
+| Method | Description |
+|---|---|
+| `isAccessGranted(): bool` | Whether the visitor has access so far |
+| `setAccessGranted(bool $accessGranted)` | Grant access with `true` |
+| `getRequest(): ServerRequestInterface` | The current frontend request |
+| `getAuthService(): AuthService` | Gives `hasActiveProtection()`, `isAccessGranted()` (password entered), `isCurrentPageLoginForm()` |
+
+> [!NOTE]
+> The event can only grant access. Calling `setAccessGranted(false)` does not lock a page that is not protected, or that the visitor has already unlocked.
+
+This listener lets logged-in backend users see protected pages without entering the password:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace MyVendor\MySitepackage\EventListener;
+
+use Rovitch\PagePassword\Event\BeforeAccessIsGrantedEvent;
+use TYPO3\CMS\Core\Context\Context;
+
+final class GrantAccessToEditors
+{
+    public function __construct(private readonly Context $context) {}
+
+    public function __invoke(BeforeAccessIsGrantedEvent $event): void
+    {
+        if ($this->context->getPropertyFromAspect('backend.user', 'isLoggedIn', false)) {
+            $event->setAccessGranted(true);
+        }
+    }
+}
+```
+
+Register it in `Configuration/Services.yaml` of your extension:
+
+```yaml
+services:
+  MyVendor\MySitepackage\EventListener\GrantAccessToEditors:
+    tags:
+      - name: event.listener
+        identifier: 'my-sitepackage/grant-access-to-editors'
+```
+
+On TYPO3 13 and later, the `#[AsEventListener]` attribute on the class works as well.

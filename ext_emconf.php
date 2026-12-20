@@ -2,7 +2,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Page Password',
-    'description' => 'PagePassword provides a simple way to restrict access to specific pages and their sub-pages with password authentication. This extension allows you to create password-protected sections or entire page trees within your TYPO3 website. Perfect for creating member areas, work-in-progress sections, pre-production environments, or any content that requires basic access control at the page level.',
+    'description' => 'Protect a page, or a whole page tree, with a shared password: visitors do not need an account. A backend module creates the login page in one click, lists protected pages, reports configuration problems and revokes access. Includes login rate limiting, per-language passwords and a customizable login page. Perfect for client previews, work-in-progress sections and pre-production sites.',
     'state' => 'stable',
     'author' => 'rovitch',
     'author_email' => '',

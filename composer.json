@@ -1,6 +1,6 @@
 {
 	"name": "rovitch/page-password",
-	"description": "PagePassword provides a simple way to restrict access to specific pages and their sub-pages with password authentication.",
+	"description": "Protect pages and page trees with a shared password, without frontend users. Includes a backend module to set up the login page, monitor protected pages and revoke access.",
 	"license": "GPL-2.0-or-later",
 	"type": "typo3-cms-extension",
 	"require": {
