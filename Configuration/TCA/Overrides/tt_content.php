@@ -13,7 +13,7 @@ defined('TYPO3') || die();
             'PagePassword',
             'Form',
             'LLL:EXT:page_password/Resources/Private/Language/locallang.xlf:plugin.page_password_form',
-            'EXT:page_password/Resources/Public/Icons/Extension.svg',
+            'pagepassword-form',
             'forms',
             'LLL:EXT:page_password/Resources/Private/Language/locallang.xlf:plugin.page_password_form.description',
             'FILE:EXT:page_password/Configuration/FlexForms/PagePasswordForm.xml'
@@ -23,7 +23,7 @@ defined('TYPO3') || die();
             'PagePassword',
             'Form',
             'LLL:EXT:page_password/Resources/Private/Language/locallang.xlf:plugin.page_password_form',
-            'EXT:page_password/Resources/Public/Icons/Extension.svg',
+            'pagepassword-form',
             'forms',
             'LLL:EXT:page_password/Resources/Private/Language/locallang.xlf:plugin.page_password_form.description',
         );
