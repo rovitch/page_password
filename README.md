@@ -17,7 +17,7 @@ Unlike the native access restrictions of TYPO3, which rely on frontend users and
 
 ## The Page protection module
 
-<!-- ![The Page protection module](Documentation/img/module.png) -->
+![The Page protection module](Documentation/img/module.png)
 
 The **Page protection** module (**Content** in TYPO3 14, **Web** in 12 and 13) is where everything happens:
 
